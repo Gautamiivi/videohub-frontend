@@ -6,7 +6,7 @@ export const API_ORIGIN = API_URL;
 
 export const API = axios.create({
   baseURL: `${API_URL}/api`,
-  timeout: 15000,
+  timeout: 60000, // 60 seconds for video uploads
 });
 
 /* Attach auth token to every request */
