@@ -30,16 +30,28 @@ export default function Upload() {
     formData.append("title", title);
 
     try {
-      await API.post("/videos/upload", formData, {
+      const res = await API.post("/videos/upload", formData, {
         headers: {
           "Content-Type": "multipart/form-data",
         },
       });
+
+      // Backend must return persisted video data for Home screen rendering.
+      if (!res.data?.videoUrl) {
+        const apiMsg = res.data?.message || "Upload storage is not configured on backend.";
+        const apiNote = res.data?.note ? ` ${res.data.note}` : "";
+        throw new Error(`${apiMsg}${apiNote}`);
+      }
+
       setMsg("✅ Upload successful!");
       setTimeout(() => navigate("/home"), 1500);
     } catch (err) {
       console.error("Upload error:", err);
-      const errorMsg = err.response?.data?.message || err.response?.data?.error || "Upload failed";
+      const errorMsg =
+        err.response?.data?.message ||
+        err.response?.data?.error ||
+        err.message ||
+        "Upload failed";
       setMsg(`❌ ${errorMsg}`);
     } finally {
       setLoading(false);
